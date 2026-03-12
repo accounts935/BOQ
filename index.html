@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>BOQ SYSTEM</title>
+<style>
+/* Overall Page Styling */
+body { font-family:system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif; margin: 40px; line-height: 1.5; color: #333; }
+/* Inserting Log*/
+.logo{
+position:absolute;
+left:0;
+top:0;
+height:70px;
+}
+.header{
+position:relative;
+}
+
+/* INCREASED HEADER SIZES */
+.header { text-align: center; margin-bottom: 20px; }
+.header h1 { font-size: 26px; margin-bottom: 5px; text-transform: uppercase; }
+.header p { font-size: 17px; margin: 2px 0; }
+.header .boq-title { font-size: 22px; margin-top: 10px;}
+
+/* Table Setup - Strict Widths for A4 (13 Columns) */
+table { width: 100%; border-collapse: collapse; margin-top: 15px; table-layout: fixed; }
+th, td { border: 1px solid #000a23; padding: 4px 2px; text-align: center; font-size: 12px; word-break: break-word; vertical-align: middle; }
+
+/* HEADER STYLING & RESIZING */
+th { background-color: #c5e4f3; font-weight: bold; font-size: 13.5px; position: relative; resize: horizontal; overflow: auto; height: 40px; }
+
+/* Precise Column Widths for A4 fit */
+th:nth-child(1) { width: 30px; }  /* Sl */
+th:nth-child(2) { width: 85px; }  /* Code */
+th:nth-child(3) { width: 110px; } /* Desc */
+th:nth-child(4) { width: 110px; } /* Spec */
+th:nth-child(5) { width: 40px; }  /* H */
+th:nth-child(6) { width: 40px; }  /* W */
+th:nth-child(7) { width: 50px; }  /* SqIn */
+th:nth-child(8) { width: 50px; }  /* SqFt */
+th:nth-child(9) { width: 35px; }  /* Qty */
+th:nth-child(10) { width: 40px; } /* Unit */
+th:nth-child(11) { width: 70px; } /* Rate */
+th:nth-child(12) { width: 85px; } /* Amt */
+th:nth-child(13) { width: 30px; } /* Del */
+
+/* Inputs and Textareas */
+input, select { box-sizing: border-box; border: none; outline: none; text-align: center; width: 100%; background: transparent; font-size: 12px; font-family: Arial; }
+textarea { resize: vertical; width: 100%; min-height: 25px; box-sizing: border-box; border: none; outline: none; text-align: left; font-family: Arial; font-size: 12px; display: block; }
+
+/* Client Details - Enlarged name & No Underlines */
+.client-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 15px; margin-bottom: 10px; align-items: end; }
+.address-row { width: 100%; margin-bottom: 20px; }
+.client-grid label, .address-row label { font-weight: bold; font-size: 14px; }
+.client-grid input, .address-row textarea { text-align: left; border: none; font-size: 14px; padding: 6px; background-color: #f9f9f9; }
+.address-row textarea { min-height: 50px; border: 1px solid #eee; }
+
+/* Section Headers */
+.heading-row { background-color: #e4e3e3 !important; font-weight: bold; }
+.heading-input { font-size: 14px; font-weight: bold; text-transform: uppercase; text-align: center !important; background: transparent; }
+
+/* Totals Section */
+.total-section { margin-top: 15px; text-align: right; font-size: 14px; line-height: 1.8; }
+.total-section input { width: 55px; border: 1px solid #ddd; text-align: right; font-size: 13px; padding: 2px; }
+.val-box { width: 130px; display: inline-block; font-weight: bold; text-align: right; }
+
+button { padding: 6px 12px; margin-right: 5px; cursor: pointer; font-weight: bold; border-radius: 4px; border: 1px solid #ccc; }
+
+@media print {
+    @page { size: A4; margin: 6mm; }
+    button, .no-print { display: none !important; }
+    th:nth-child(13), td:nth-child(13) { display: none !important; }
+    textarea { resize: none !important; overflow: visible !important; border: none !important; background: none !important; }
+    th { resize: none !important; }
+    body { margin: 0; }
+    .client-grid input, .address-row textarea { background: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+    <img src="iti.png.png" class="logo">
+    <h1>I THINK INTERIORS</h1>
+    <p><normal>(A Unit of Mind & Work Collaborative Pvt. Ltd)</normal></p>
+    <p><strong>CIN: U74102AS2024PTC027339</strong></p>
+    <p><strong>PAN: AASCM7472K</strong></p>
+    <p>H No 17, 2nd Floor, Bye Lane 3, Rajgarh Road, Near ICON Academy, Guwahati-781003</p>
+    <p>Email: info@mindandworkcollaborative.com    Mobile: +91 97066 95775</p>
+    <p class="boq-title"><strong>Bill of Quantity (BOQ)</strong></p>
+</div>
+
+<div class="client-grid">
+    <div><label>Client Name</label><br><input type="text" placeholder="Enter Client Name"></div>
+    <div><label>Contact</label><br><input type="text" placeholder="Contact Number"></div>
+    <div><label>Date</label><br><input type="date"></div>
+</div>
+
+<div class="address-row">
+    <label>Project Address</label><br>
+    <textarea placeholder="Enter full project address..."></textarea>
+</div>
+
+<div class="no-print" style="margin-bottom:20px;">
+    <button onclick="addRow()" style="background-color: #e7f3ff; color: #007bff; border-color: #007bff;">+ Add Item</button>
+    <button onclick="addHeadingRow()" style="background-color: #f2f2f2; color: #333;">+ Add Section Header</button>
+    <button onclick="window.print()" style="background-color: #d4edda; color: #155724; border-color: #28a745;">Print / Save PDF</button>
+</div>
+
+<table id="boqTable">
+    <thead>
+        <tr>
+            <th>Sl#</th>
+            <th>Item Code</th>
+            <th>Description</th>
+            <th>Specification</th>
+            <th>H (in)</th>
+            <th>W (in)</th>
+            <th>Total(SqIn)</th>
+            <th>Total(SqFt)</th>
+            <th>Qty.</th>
+            <th>Unit</th>
+            <th>Rate (₹)</th>
+            <th>Amount (₹)</th>
+            <th class="no-print">Del</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<div class="total-section">
+    <div>Sub Total: <span class="val-box">₹ <span id="subTotal">0.00</span></span></div>
+    
+    <div>Discount (<input type="number" id="discountPerc" step="0.01" value="0"> %): 
+        <span class="val-box">- ₹ <span id="discountAmt">0.00</span></span>
+    </div>
+
+    <div>GST (<input type="number" id="gstPerc" step="0.01" value="18"> %): 
+        <span class="val-box">+ ₹ <span id="gstAmt">0.00</span></span>
+    </div>
+
+    <div style="font-size: 16px; border-top: 1px solid #333; margin-top: 5px; padding-top: 5px;">
+        <strong>Grand Total: <span class="val-box">₹ <span id="grandTotal">0.00</span></span></strong>
+    </div>
+    
+    <div style="margin-top: 10px;">
+        <strong>Amount in Words: <span id="amountWords">Zero Rupees Only</span></strong>
+    </div>
+</div>
+
+<div class="note-section">
+    <h3>Notes & Terms</h3>
+    <textarea rows="3" placeholder="Enter terms here..." style="border: 1px solid #eee; padding: 8px;"></textarea>
+</div>
+
+<div class="signature-section" style="text-align: right; margin-top: 40px;">
+    <br><br>_________________________<br>Authorized Signature
+</div>
+
+<script>
+const itemMaster = {
+"WAR/CAB-PREMIUM":{spec:"Framework: Block Board & Solid Plywood of Brand: Century Club/Greenply or equivalent of Grade: MARINE/BWR/BWP/IS710. Outer Covering will be: 1.0MM or 1.5MM Designer Laminates of Brand: Royal Touche/Euro Pratik or equivalent. Inner Covering will be: 0.92MM Laminate of Brand: Durian or equivalent. Edges: 22.0/10.0MM Teak Wood /2.0MM Edge bending tape as required. Hinges: Auto closure hinges from Hafele/Hettich/Ebco or equivalent. Normal Closure Brass L hinges in SS finish of Grade: 304.",unit:"SQFT",rate:2749},
+"WAR/CAB-PLUS":{spec:"Framework: Block Board & Solid Plywood of Brand: Gattani/Austin or equivalent of Grade: MARINE/BWR/BWP/IS710. Outer Covering will be: 1.0MM Laminates of Brand: Merino/Century or equivalent. Inner Covering will be: 0.8MM Laminate of Brand: Merino or equivalent. Edges: 22.0/10.0MM Teak Wood /2.0MM Edge bending tape as required. Hinges: Auto closure hinges from Hafele/Hettich/Ebco or equivalent. Normal Closure Brass L hinges in SS finish of Grade: 304. Channel: Telescopic ball bearing Channel in SS.",unit:"SQFT",rate:2539},
+"WAR/CAB-STANDARD":{spec:"Framework: Block Board & Solid Plywood of Brand: Tejas/Nidhi or equivalent of Grade: MARINE/BWR/BWP/IS710. Outer Covering will be: 1.0MM Laminates of Brand: Durian or equivalent. Inner Covering will be: 0.7MM or 0.8MM Laminate of Brand: Archid or equivalent. Edges: 22.0/10.0MM Teak Wood /2.0MM Edge bending tape as required. Hinges: Auto closure hinges from Hafele/Hettich/Ebco or equivalent. Normal Closure L hinges in SS finish.",unit:"SQFT",rate:2249},
+"CH-PREMIUM":{spec:"Channel will be: Telescopic ball bearing with Soft Closure, Brand: Hafele/Hettich/Ebco or equivalent.",unit:"SET",rate:1260},
+"CH-PLUS":{spec:"Channel will be: Telescopic ball bearing with Normal Closure",unit:"SET",rate:900},
+"CH-STANDARD":{spec:"Channel will be: Telescopic ball bearing with Normal Closure in MS finish",unit:"SET",rate:700},
+"TAN-PREMIUM":{spec:"Procurement & Installation of Tandem Box",unit:"NOS",rate:6550},
+"PAN[L]-PREMIUM":{spec:"Framework: Block Board & Solid Plywood of Brand: Century Club/Greenply or equivalent of Grade: MARINE/BWR/BWP/IS710. Outer Covering will be: 1.0MM Laminates of Brand: Royal Touche/Euro Pratik or equivalent.",unit:"SQFT",rate:1325},
+"PAN[L]-PLUS":{spec:"Framework: Block Board & Solid Plywood of Brand: Austin or equivalent of Grade: MARINE/BWR/BWP/IS710. Outer Covering will be: 1.0MM Laminates of Brand: Merino/Century Club or equivalent.",unit:"SQFT",rate:1269},
+"PAN[L]-STANDARD":{spec:"Framework: Block Board & Solid Plywood of Brand: Tejas/Nidhi or equivalent of Grade: MARINE/BWR/BWP/IS710. Outer Covering will be: 1.0MM Laminates of Brand: Durian or equivalent.",unit:"SQFT",rate:1179},
+"PAN[V]-PREMIUM":{spec:"Framework: Block Board & Solid Plywood of Brand: Century Club/Greenply or equivalent of Grade: MARINE/BWR/BWP/IS710. Outer Covering will be: 4.0MM Veneer of Brand: Century Club/Green or Equivalent & finished with matte or glossy finish.",unit:"SQFT",rate:1674},
+"PAN[V]-PLUS":{spec:"Framework: Block Board & Solid Plywood of Brand: Austin or equivalent of Grade: MARINE/BWR/BWP/IS710. Outer Covering will be of: 4.0MM Veneer of Brand: Century Club/Green or Equivalent & finished with matte or glossy finish.",unit:"SQFT",rate:1618},
+"PAN[V]-STANDARD":{spec:"Framework: Block Board & Solid Plywood of Brand: Tejas/Nidhi or equivalent of Grade: MARINE/BWR/BWP/IS710. Outer Covering will be of: 4.0MM Veneer of Brand: Durian or equivalent.",unit:"SQFT",rate:1528},
+"PAN":{spec:"Framework: Block Board or Solid Plywood of Brand: Century Club/Greenply or equivalent of Grade: MARINE/BWR/BWP/IS710.",unit:"SQFT",rate:950},
+"WPC-PAN[L]-PREMIUM":{spec:"Framework: WPC board of Brand: Austin or equivalent of Grade: MARINE/BWR/BWP/IS710. Outer Covering will be: 1.0MM Laminates of Brand: Royal Touche/Euro Pratik or equivalent.",unit:"SQFT",rate:1471},
+"WPC-PAN[L]-PLUS":{spec:"Framework: WPC board of Brand: Austin or equivalent of Grade: MARINE/BWR/BWP/IS710. Outer Covering will be: 1.0MM Laminates of Brand: Merino/Century Club or equivalent.",unit:"SQFT",rate:1415},
+"WPC-PAN[L]-STANDARD":{spec:"Framework: WPC board of Brand: Austin or equivalent of Grade: MARINE/BWR/BWP/IS710. Outer Covering will be: 1.0MM Laminates of Brand: Durian or equivalent.",unit:"SQFT",rate:1325},
+"KIT-PREMIUM":{spec:"Framework: Block Board & Solid Plywood of Brand: Century Club/Greenply or equivalent of Grade: MARINE/BWR/BWP/IS710. Outer Covering will be: 1.0MM or 1.5MM Designer Laminates of Brand: Royal Touche/Euro Pratik or equivalent. Inner Covering will be: 0.92MM Laminate of Brand: Durian or equivalent. Edges: 22.0/10.0MM Teak Wood /2.0MM Edge bending tape as required. Hinges: Auto closure hinges from Hafele/Hettich/Ebco or equivalent. Normal Closure Brass L hinges in SS finish of Grade: 304.",unit:"SQFT",rate:2649},
+"KIT-PLUS":{spec:"Framework: Block Board & Solid Plywood of Brand: Austin or equivalent of Grade: MARINE/BWR/BWP/IS710. Outer Covering will be: 1.0MM Laminates of Brand: Merino/Century Club or equivalent. Inner Covering will be: 0.8MM Laminate of Brand: Merino or equivalent. Edges: 22.0/10.0MM Teak Wood /2.0MM Edge bending tape as required. Hinges: Auto closure hinges from Hafele/Hettich/Ebco or equivalent. Normal Closure Brass L hinges in SS finish.",unit:"SQFT",rate:2439},
+"KIT-STANDARD":{spec:"Framework: Block Board & Solid Plywood of Brand: Tejas/Nidhi or equivalent of Grade: MARINE/BWR/BWP/IS710. Outer Covering will be: 1.0MM Laminates of Brand: Durian or equivalent. Inner Covering will be: 0.7MM or 0.8MM Laminate of Brand: Archid or equivalent. Edges: 22.0/10.0MM Teak Wood /2.0MM Edge bending tape as required. Hinges: Auto closure hinges from Hafele/Hettich/Ebco or equivalent. Normal Closure L hinges in SS finish.",unit:"SQFT",rate:2249},
+"DOR[L]-PREMIUM":{spec:"Framework: 32.0MM Flush Door with an Outer Covering of: 1.0MM Laminate of Brand: Royal Touche/Euro Pratik or equivalent. Edges: 22.0/10.0MM Teak wood & 45.0/10.0MM Teak wood. Hinges: SS 304 Ball Bearing hinges in SS Finish.",unit:"SQFT",rate:1949},
+"DOR[L]-PLUS":{spec:"Framework: 32.0MM Flush Door  with an Outer Covering of: 1.0MM Laminate of Brand: Merino/Century Club or equivalent. Edges: 22.0/10.0MM Teak wood & 45.0/10.0MM Teak wood. Hinges: SS 304 Ball Bearing hinges in SS Finish.",unit:"SQFT",rate:1849},
+"DOR[L]-STANDARD":{spec:"Framework: 30.0MM Flush Door with an Outer Covering of: 1.0MM Laminate of Brand: Durian or equivalent. Edges: 22.0/10.0MM Teak wood & 45.0/10.0MM Teak wood. Hinges: SS 304 Ball Bearing hinges in SS Finish.",unit:"SQFT",rate:1749},
+"DOR[V]-PREMIUM":{spec:"Framework: 32.0MM Flush Door with an Outer Covering of: 4.0MM Veneer of Brand: Century Club/Green or Equivalent & finished with matte or glossy finish. Edges: 22.0/10.0MM Teak wood & 45.0/10.0MM Teak wood. Hinges: SS 304 Ball Bearing hinges in SS Finish.",unit:"SQFT",rate:2849},
+"DOR[V]-PLUS":{spec:"Framework: 32.0MM Flush Door Outer Covering: 4.0MM Veneer of Brand: Century Club/Green or Equivalent & finished with matte or glossy finish. Edges: 22.0/10.0MM Teak wood & 45.0/10.0MM Teak wood. Hinges: SS 304 Ball Bearing hinges in SS Finish.",unit:"SQFT",rate:2749},
+"DOR[V]-STANDARD":{spec:"Framework: 30.0MM Flush Door Outer Covering: 4.0MM Veneer of Brand: Century Club/Green or Equivalent & finished with matte or glossy finish. Edges: 22.0/10.0MM Teak wood & 45.0/10.0MM Teak wood. Hinges: SS 304 Ball Bearing hinges in SS Finish.",unit:"SQFT",rate:2649},
+"BED[A]-PREMIUM":{spec:"Framework: Block Board & Solid Plywood of Brand: Century Club/Greenply or equivalent of Grade: MARINE/BWR/BWP/IS710. Outer Covering will be: 1.0MM or 1.5MM Designer Laminates of Brand: Royal Touche/Euro Pratik or equivalent. Inner Covering will be: 0.92MM Laminate of Brand: Durian or equivalent. Edges: 22.0/10.0MM Teak Wood /2.0MM Edge bending tape as required. Hinges: Auto closure hinges from Hafele/Hettich/Ebco or equivalent. Normal Closure Brass L hinges in SS finish of Grade: 304, Plain wheel, Bed hydraulic as per requirement. By default two drawer will be provided along with the bed.",unit:"SQFT",rate:2549},
+"BED[A]-PLUS":{spec:"Framework: Block Board & Solid Plywood of Brand: Austin or equivalent of Grade: MARINE/BWR/BWP/IS710. Outer Covering will be: 1.0MM Laminates of Brand: Merino/Century Club or equivalent. Inner Covering will be: 0.8MM Laminate of Brand: Merino or equivalent. Edges: 22.0/10.0MM Teak Wood /2.0MM Edge bending tape as required. Hinges: Auto closure hinges from Hafele/Hettich/Ebco or equivalent. Normal Closure Brass L hinges in SS finish, Plain wheel, Bed hydraulic as per requirement. By default two drawer will be provided along with the bed.",unit:"SQFT",rate:2269},
+"BED[A]-STANDARD":{spec:"Framework: Block Board & Solid Plywood (MARINE/BWR/BWP/IS710) Inner Covering: 0.8MM/0.9MM Laminate of brand Durian or equivalent. Outer Covering: 1.0MM Laminate of brand Durian, Merino, Green or equivalent. Edges: 45.0/10.0MM Teak wood as required. Hardware: Telescopic ball bearing channel in SS, Plain wheel, Bed hydraulic as per requirement. By default two drawer will be provided along with the bed.",unit:"SQFT",rate:2099},
+"BED[B]-PREMIUM":{spec:"Framework: Block Board & Solid Plywood of Brand: Century Club/Greenply or equivalent of Grade: MARINE/BWR/BWP/IS710. Outer Covering will be: 1.0MM or 1.5MM Designer Laminates of Brand: Royal Touche/Euro Pratik or equivalent. Inner Covering will be: 0.92MM Laminate of Brand: Durian or equivalent. Edges: 22.0/10.0MM Teak Wood /2.0MM Edge bending tape as required. Hinges: Auto closure hinges from Hafele/Hettich/Ebco or equivalent. Normal Closure Brass L hinges in SS finish of Grade: 304, Plain wheel, Bed hydraulic as per requirement.",unit:"SQFT",rate:2449},
+"BED[B]-PLUS":{spec:"Framework: Block Board & Solid Plywood of Brand: Austin or equivalent of Grade: MARINE/BWR/BWP/IS710. Outer Covering will be: 1.0MM Laminates of Brand: Merino/Century Club or equivalent. Inner Covering will be: 0.8MM Laminate of Brand: Merino or equivalent. Edges: 22.0/10.0MM Teak Wood /2.0MM Edge bending tape as required. Hinges: Auto closure hinges from Hafele/Hettich/Ebco or equivalent. Normal Closure Brass L hinges in SS finish, Plain wheel, Bed hydraulic as per requirement.",unit:"SQFT",rate:2099},
+"BED[B]-STANDARD":{spec:"Framework: Block Board & Solid Plywood (MARINE/BWR/BWP/IS710) Inner Covering: 0.8MM/0.9MM Laminate of brand Durian or equivalent. Outer Covering: 1.0MM Laminate of brand Durian, Merino, Green or equivalent. Edges: 45.0/10.0MM Teak wood as required. Hardware: Telescopic ball bearing channel in SS, Plain wheel, Bed hydraulic as per requirement.",unit:"SQFT",rate:1969},
+"STB-A":{spec:"Framework: Block Board & Solid Plywood of Brand: Century Club/Greenply or equivalent of Grade: MARINE/BWR/BWP/IS710. Outer Covering will be: 1.0MM or 1.5MM Designer Laminates of Brand: Royal Touche/Euro Pratik or equivalent. Inner Covering will be: 0.92MM Laminate of Brand: Durian or equivalent. Edges: 22.0/10.0MM Teak Wood /2.0MM Edge bending tape as required. Hinges: Auto closure hinges from Hafele/Hettich/Ebco or equivalent. Normal Closure Brass L hinges in SS finish of Grade: 304. By default 1 Drawer & 1 Shutter will be provided.",unit:"SQFT",rate:1199},
+"STB-B":{spec:"Framework: Block Board & Solid Plywood of Brand: Austin or equivalent of Grade: MARINE/BWR/BWP/IS710. Outer Covering will be: 1.0MM Laminates of Brand: Merino/Century Club or equivalent. Inner Covering will be: 0.8MM Laminate of Brand: Merino or equivalent. Edges: 22.0/10.0MM Teak Wood /2.0MM Edge bending tape as required. Hinges: Auto closure hinges from Hafele/Hettich/Ebco or equivalent. Normal Closure Brass L hinges in SS finish. By default 1 Drawer will be provided.",unit:"SQFT",rate:999},
+"FC[G]":{spec:"Gypsum make which includes G.I. Perimeter Channels of size .55mm thick (having One Flange of 20mm. and another flange of 30mm and a web of 27mm) along with perimeter of ceiling, screw fixed to brick wall / parton with the help of Nylon sleeves and screws at 610mm centres. Then suspending G.I. intermediate channels of size 45mm (0.9mm thick with 2 flanges of 15mm each) from the soffit at 1220mm centres with ceiling angle of width 25mm X 10mm X 0.55mm thick fixed to soffit with G.I. cleat and steel expansion fasteners. Ceiling section of 0.55mm thick having knurled web of 51.5mm and 2 flanges of 26mm each with lips of 10.5mm are then fixed to the intermediate channel with the help of connecting clips and in direction perpendicular to the intermediate channel at 450 mm centres. IN HEAVY GI CHANNELS.",unit:"SQFT",rate:110},
+"FC[W]":{spec:"Framework: Block Board & Solid Plywood of Brand: Century Club/Greenply or equivalent of Grade: MARINE/BWR/BWP/IS710 finished with 1.0MM or 1.5MM Designer Laminates of Brand: Royal Touche/Euro Pratik or equivalent which also includes G.I. Perimeter Channels of size 0.55mm thick (having One Flange of 20mm. and another flange of 30mm and a web of 27mm) along with perimeter of ceiling, screw fixed to brick wall / parton with the help of Nylon sleeves and screws at 610mm centres. Then suspending G.I. intermediate channels of size 45mm (0.9mm thick with 2 flanges of 15mm each) from the soffit at 1220mm centres with ceiling angle of width 25mm X 10mm X 0.55mm thick fixed to soffit with G.I. cleat and steel expansion fasteners. Ceiling section of 0.55mm thick having knurled web of 51.5mm and 2 flanges of 26mm each with lips of 10.5mm are then fixed to the intermediate channel with the help of connecting clips and in direction perpendicular to the intermediate channel at 450 mm centres in heavy G.I. Channels.",unit:"SQFT",rate:2250},
+"PAINT":{spec:"Application of Acrylic Putty/Cement Wall Putty of Brand: Brsh/Berger Bision or equivalent. Application of Wall Paint of Brand: Asian paint Royale/Berger Easy Clean or equivalent.",unit:"SQFT",rate:35},
+"EL":{spec:"All room wiring would be concealed and connected from existing switchboards:(i) Use 1.5 sqmm copper wires for lights, fans, exhaust fans, foot lamps, and bells.(ii) Use 4.0 sqmm copper wires for geysers, heaters, induction stoves, microwaves, and ACs (up to 1.5 ton) that need 16-amp connections. Wiring will be fixed with adhesive/resin, concealed in walls, ceilings, and beams, and finished neatly with cement, using proper accessories like junction boxes and fan boxes. Switches and holders will be modular type, mounted flush in metal or unbreakable boxes.",unit:"SQFT",rate:95},
+"PAR[L]-PREMIUM":{spec:"Framework: Block Board & Solid Plywood of Brand: Century Club/Greenply or equivalent of Grade: MARINE/BWR/BWP/IS710. Outer Covering will be: 1.0MM Laminates of Brand: Royal Touche/Euro Pratik or equivalent.",unit:"SQFT",rate:1449},
+"PAR[L]-PLUS":{spec:"Framework: Block Board & Solid Plywood of Brand: Austin or equivalent of Grade: MARINE/BWR/BWP/IS710. Outer Covering will be: 1.0MM Laminates of Brand: Merino/Century Club or equivalent.",unit:"SQFT",rate:1349},
+"PAR[L]-STANDARD":{spec:"Framework: Block Board & Solid Plywood of Brand: Tejas/Nidhi or equivalent of Grade: MARINE/BWR/BWP/IS710. Outer Covering will be: 1.0MM Laminates of Brand: Durian or equivalent.",unit:"SQFT",rate:1249},
+"PAR[V]-PREMIUM":{spec:"Framework: Block Board & Solid Plywood of Brand: Century Club/Greenply or equivalent of Grade: MARINE/BWR/BWP/IS710. Outer Covering will be: 4.0MM Veneer of Brand: Century Club/Green or Equivalent & finished with matte or glossy finish.",unit:"SQFT",rate:1798},
+"PAR[V]-PLUS":{spec:"Framework: Block Board & Solid Plywood of Brand: Merino/Century Club or equivalent of Grade: MARINE/BWR/BWP/IS710. Outer Covering will be: 4.0MM Veneer of Brand: Century Club/Green or Equivalent & finished with matte or glossy finish.",unit:"SQFT",rate:1698},
+"PAR[V]-STANDARD":{spec:"Framework: Block Board & Solid Plywood of Brand: Tejas/Nidhi or equivalent of Grade: MARINE/BWR/BWP/IS710. Outer Covering will be of: 4.0MM Veneer of Brand: Century Club/Green or Equivalent & finished with matte or glossy finish.",unit:"SQFT",rate:1598},
+"TABD-PREMIUM":{spec:"Framework: Block Board & Solid Plywood of Brand: Century Club/Greenply or equivalent of Grade: MARINE/BWR/BWP/IS710. Outer Covering will be: 1.0MM or 1.5MM Designer Laminates of Brand: Royal Touche/Euro Pratik or equivalent. Inner Covering will be: 0.92MM Laminate of Brand: Durian or equivalent. Edges: 2.0MM Edge bending tape as required. Channel will be: Telescopic ball bearing with Soft Closure.",unit:"SQFT",rate:2749},
+"TABD-PLUS":{spec:"Framework: Block Board & Solid Plywood of Brand: Austin or equivalent of Grade: MARINE/BWR/BWP/IS710. Outer Covering will be: 1.0MM Laminates of Brand: Merino/Century Club or equivalent. Inner Covering will be: 0.8MM Laminate of Brand: Merino or equivalent. Edges: 1.0MM Laminate as required. Channel will be: Telescopic ball bearing with Normal Closure.",unit:"SQFT",rate:2539},
+"TABD-STANDARD":{spec:"Framework: Block Board & Solid Plywood of Brand: Tejas/Nidhi or equivalent of Grade: MARINE/BWR/BWP/IS710. Outer Covering will be: 1.0MM Laminates of Brand: Durian or equivalent. Inner Covering will be: 0.7MM or 0.8MM Laminate of Brand: Archid or equivalent. Edges: 2.0MM Edge bending tape as required. Channel will be: Telescopic ball bearing with Normal Closure in MS finish.",unit:"SQFT",rate:2249},
+"TAB-PREMIUM":{spec:"Framework: Block Board & Solid Plywood of Brand: Century Club/Greenply or equivalent of Grade: MARINE/BWR/BWP/IS710. Outer Covering will be: 1.0MM or 1.5MM Designer Laminates of Brand: Royal Touche/Euro Pratik or equivalent. Inner Covering will be: 0.92MM Laminate of Brand: Durian or equivalent. Edges: 2.0MM Edge bending tape as required.",unit:"SQFT",rate:2749},
+"TAB-PLUS":{spec:"Framework: Block Board & Solid Plywood of Brand: Austin or equivalent of Grade: MARINE/BWR/BWP/IS710. Outer Covering will be: 1.0MM Laminates of Brand: Merino/Century Club or equivalent. Inner Covering will be: 0.8MM Laminate of Brand: Merino or equivalent. Edges: 2.0MM Edge bending tape as required.",unit:"SQFT",rate:2539},
+"TAB-STANDARD":{spec:"Framework: Block Board & Solid Plywood of Brand: Tejas/Nidhi or equivalent of Grade: MARINE/BWR/BWP/IS710. Outer Covering will be: 1.0MM Laminates of Brand: Durian or equivalent. Inner Covering will be: 0.7MM or 0.8MM Laminate of Brand: Archid or equivalent. Edges: 2.0MM Edge bending tape as required.",unit:"SQFT",rate:2249},
+"TAB-STRUCTURE":{spec:"Framework: Block Board & Solid Plywood (MARINE/BWR/BWP/IS710). Inner Covering: 0.8MM or 0.9MM Laminate of brand Durian or equivalent. Edges: 22/10MM Teak Wood /2.0MM Edge bending tape as required.",unit:"SQFT",rate:1325},
+"D-FRAME-PREMIUM":{spec:"Framework: Block Board & Solid Plywood (MARINE/BWR/BWP/IS710)",unit:"SQFT",rate:2849},
+"D-FRAME-PLUS":{spec:"Framework: Block Board & Solid Plywood (MARINE/BWR/BWP/IS710)",unit:"SQFT",rate:2649},
+"ADD-DOOR":{spec:"Procurement and Installation of Additional Flush Door",unit:"SQFT",rate:190},
+"ADD-TFRAME":{spec:"Procurement & Installation of Folding Table hinges.",unit:"SET",rate:1600},
+"ADD-CNC":{spec:"CNC Engraving.",unit:"SQFT",rate:180},
+"ADD-ACR":{spec:"Additional procurement and fixing of Acrylic Sheet.",unit:"SQFT",rate:180},
+"ADD-ACR1.5":{spec:"Additional procurement & fixing of Acrylic sheet of Thikness 1.5MM",unit:"SQFT",rate:119},
+"ADD-ACR3.0":{spec:"Additional procurement & fixing of Acrylic sheet of Thikness 3.0MM",unit:"SQFT",rate:199},
+"ADD-LOCK(I)":{spec:"Additional procurement & installation of  Door Lock.",unit:"SET",rate:10000},
+"ADD-LOCK(II)":{spec:"Additional procurement & installation of  Door Lock.",unit:"SET",rate:6000},
+"ADD-LOCK(III)":{spec:"Additional procurement & installation of  Door Lock.",unit:"SET",rate:4000},
+"ADD-DIGILOCK":{spec:"Additional procurement & installation of Digital Door Lock Of Brand: YALE.",unit:"SET",rate:30000},
+"ADD-LOCK-T":{spec:"Additional procurement & installation of Trio Door Lock ( Brand : Godrej, Dorset or Equivalent)",unit:"SET",rate:6500},
+"ADD-PAINT(PU)":{spec:"Procurement & Application of PU Paint.",unit:"SQFT",rate:550},
+"ADD-POLISH(M)":{spec:"Procurement & Application of Asian PU  gloss or mate finish.",unit:"SQFT",rate:450},
+"ADD-POLISH(H)":{spec:"Procurement & Application of Asian PU  gloss or mate finish.",unit:"SQFT",rate:110},
+"ADD-PAINT(M)":{spec:"Procurement & Application of Metallic Paint.",unit:"SQFT",rate:650},
+"ADD-GLS[C]":{spec:"Procurement & Installation of 5mm Clear Glass",unit:"SQFT",rate:95},
+"ADD-GLS[C]-2":{spec:"Procurement & Installation of 8mm Clear Glass Shelve",unit:"SQFT",rate:160},
+"ADD-MIRROR":{spec:"Procurement & Installation of 6mm Mirror.",unit:"SQFT",rate:190},
+"ADD-TG[B]":{spec:"Procurement & Installation of 5mm Black Tinted Glass.",rate:"SQFT",rate:145},
+"ADD-GLS[T]":{spec:"Procurement & Installation of 12mm Clear Toughned Glass.",unit:"SQFT",rate:380},
+"ADD-GLS[F]":{spec:"Procurement & Installation of 8.0MM Toughened Frosted Glass.",unit:"SQFT",rate:260},
+"ADD-GLS[F]-1":{spec:"Procurement & Installation of 10.0MM Toughened Frosted Glass.",unit:"SQFT",rate:452},
+"ADD-GLS[F]-2":{spec:"Procurement & Installation of 5.0MM Frosted Glass.",unit:"SQFT",rate:302},
+"ADD-GLS[FLU]":{spec:"Procurement & Installation of 5.0MM Fluted Glass.",unit:"SQFT",rate:408},
+"ADD-GLS[FLU]-2":{spec:"Procurement & Installation of 5.0MM Fluted Toughened glass.",unit:"SQFT",rate:740},
+"ADD-G-FRAME":{spec:"Procurement & Installation Additional glass in the framework.",unit:"SQFT",rate:135},
+"ADD-GP":{spec:"Procurement & Installation of Glass Profile.",unit:"RFT",rate:180},
+"ADD-DWT":{spec:"Procurement & Installation of Designer Wall Tiles.",unit:"SQFT",rate:350},
+"ADD-COR":{spec:"Procurement & Installation of 12.0MM Solid Surface (Corian).",unit:"SQFT",rate:1050},
+"ADD-GRT":{spec:"Procurement & Installation of 19.0MM Artificial Granite.",unit:" SQFT",rate:1025},
+"ADD-HDHMR6":{spec:"Procurement & Installation of 6.0MM HDHMR Board.",unit:"PCS",rate:1125},
+"ADD-HDHMR12":{spec:"Procurement & Installation of 12.0MM HDHMR Board.",unit:"PCS",rate:1305},
+"ADD-DWTC":{spec:"Installation of ddditional extra drawer with Telescopic channel.",unit:"NOS",rate:3499},
+"ADD-DWQC":{spec:"Installation of additional extra drawer with Quadra channel.",unit:"NOS",rate:4799},
+"ADD-HAN[D]":{spec:"Installation of Additional Door Handle.",unit:"NOS",rate:5000},
+"ADD-HAN[W]":{spec:"Installation of Additional Wardrobe Handle.",unit:"NOS",rate:3000},
+"ADD-BKT":{spec:"Procurement & Installation of Foldable Bracket.",unit:"NOS",rate:1400},
+"ADD-TBIT":{spec:"Procurement & Fixing of Teak bit of size 22.0MM x10.0MM",unit:"RFT",rate:8},
+"ADD-TBIT-1":{spec:"Procurement & Installation of Teak bit of size 100.0MM x 25.0MM",unit:"RFT",rate:85},
+"MCM":{spec:"Procurement & Installation of MCM Cladding.",unit:"SQFT",rate:750},
+"ADD-V":{spec:"Installation of Additional of Veneer sheet of Thikness 4.0MM",unit:"SQFT",rate:349},
+"ADD-WALLP":{spec:"Application of Additional Of Wallpaper.",unit:" ROLL",rate:4500},	
+"ADD-HYD_P":{spec:"Procurement & installation of Hydrolic Pump.",unit:"SET",rate:2500},
+"ADD-SLDT[W]":{spec:"Procurement & installation of Wardrobe Sliding Track.",unit:"SET",rate:8000},
+"ADD-SLDT[D]":{spec:"Procurement & Installation of Sliding Door Track.",unit:"SET",rate:10000}
+
+
+};
+
+function addRow() {
+    const tbody = document.querySelector("#boqTable tbody");
+    const row = tbody.insertRow();
+    row.className = "data-row";
+    for(let i=0; i<13; i++) row.insertCell();
+
+    let dropdown = '<select onchange="populateItem(this)"><option value="">Select Code</option>';
+    for(let code in itemMaster) dropdown += `<option value="${code}">${code}</option>`;
+    dropdown += '</select>';
+
+    row.cells[1].innerHTML = dropdown;
+    row.cells[2].innerHTML = '<textarea rows="1"></textarea>';
+    row.cells[3].innerHTML = '<textarea rows="1"></textarea>';
+    row.cells[4].innerHTML = '<input type="number" step="0.01">';
+    row.cells[5].innerHTML = '<input type="number" step="0.01">';
+    row.cells[6].innerHTML = '<input type="number" step="0.01" readonly>';
+    row.cells[7].innerHTML = '<input type="number" step="0.01" readonly>';
+    row.cells[8].innerHTML = '<input type="number" step="0.01" value="1">';
+    row.cells[9].innerHTML = '<input type="text">';
+    row.cells[10].innerHTML = '<input type="number" step="0.01">';
+    row.cells[11].innerHTML = '<input type="number" step="0.01" readonly>';
+    row.cells[12].innerHTML = '<button onclick="deleteRow(this)" class="no-print" style="color:red; border:none; background:none;">X</button>';
+
+    [4,5,8,10].forEach(i => {
+        row.cells[i].querySelector("input").oninput = () => calculateRow(row);
+    });
+    renumberRows();
+}
+
+function addHeadingRow() {
+    const tbody = document.querySelector("#boqTable tbody");
+    const row = tbody.insertRow();
+    row.className = "heading-row";
+    row.insertCell();
+    const mainCell = row.insertCell();
+    mainCell.colSpan = 11;
+    mainCell.innerHTML = '<textarea class="heading-input" rows="1" placeholder="SECTION TITLE (e.g. KITCHEN)"></textarea>';
+    const delCell = row.insertCell();
+    delCell.className = "no-print";
+    delCell.innerHTML = '<button onclick="deleteRow(this)" style="color:red; border:none; background:none;">X</button>';
+    renumberRows();
+}
+
+function populateItem(select) {
+    const row = select.closest("tr");
+    const item = itemMaster[select.value];
+    if(!item) return;
+    row.cells[2].querySelector("textarea").value = item.desc;
+    row.cells[3].querySelector("textarea").value = item.spec;
+    row.cells[9].querySelector("input").value = item.unit;
+    row.cells[10].querySelector("input").value = item.rate;
+    calculateRow(row);
+}
+
+function calculateRow(row) {
+    const h = parseFloat(row.cells[4].querySelector("input").value) || 0;
+    const w = parseFloat(row.cells[5].querySelector("input").value) || 0;
+    const qty = parseFloat(row.cells[8].querySelector("input").value) || 0;
+    const rate = parseFloat(row.cells[10].querySelector("input").value) || 0;
+    
+    const sqIn = h * w;
+    const sqFt = sqIn / 144;
+    row.cells[6].querySelector("input").value = sqIn ? sqIn.toFixed(2) : "";
+    row.cells[7].querySelector("input").value = sqFt ? sqFt.toFixed(2) : "";
+
+    const amt = sqFt > 0 ? (sqFt * qty * rate) : (qty * rate);
+    row.cells[11].querySelector("input").value = amt ? amt.toFixed(2) : "";
+    calculateTotals();
+}
+
+function calculateTotals() {
+    let sub = 0;
+    document.querySelectorAll(".data-row").forEach(r => {
+        sub += parseFloat(r.cells[11].querySelector("input").value) || 0;
+    });
+
+    const dPerc = parseFloat(document.getElementById("discountPerc").value) || 0;
+    const dAmt = sub * (dPerc / 100);
+    const subAfterDisc = sub - dAmt;
+
+    const gPerc = parseFloat(document.getElementById("gstPerc").value) || 0;
+    const gAmt = subAfterDisc * (gPerc / 100);
+    const grand = subAfterDisc + gAmt;
+
+    document.getElementById("subTotal").innerText = sub.toLocaleString('en-IN', {minimumFractionDigits: 2});
+    document.getElementById("discountAmt").innerText = dAmt.toLocaleString('en-IN', {minimumFractionDigits: 2});
+    document.getElementById("gstAmt").innerText = gAmt.toLocaleString('en-IN', {minimumFractionDigits: 2});
+    document.getElementById("grandTotal").innerText = grand.toLocaleString('en-IN', {minimumFractionDigits: 2});
+    
+    document.getElementById("amountWords").innerText = numberToWords(Math.round(grand)) + " Rupees Only";
+}
+
+function deleteRow(btn) {
+    btn.closest("tr").remove();
+    renumberRows();
+    calculateTotals();
+}
+
+function renumberRows() {
+    let itemCount = 1;
+    let sectionCount = 0;
+    document.querySelectorAll("#boqTable tbody tr").forEach(row => {
+        if(row.classList.contains("data-row")) {
+            row.cells[0].innerText = itemCount++;
+        } else if(row.classList.contains("heading-row")) {
+            row.cells[0].innerText = String.fromCharCode(65 + sectionCount++);
+        }
+    });
+}
+
+function numberToWords(num) {
+    const a=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+    const b=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+    if(num===0) return 'Zero';
+    if(num<20) return a[num];
+    if(num<100) return b[Math.floor(num/10)]+' '+a[num%10];
+    if(num<1000) return a[Math.floor(num/100)]+' Hundred '+numberToWords(num%100);
+    if(num<100000) return numberToWords(Math.floor(num/1000))+' Thousand '+numberToWords(num%1000);
+    if(num<10000000) return numberToWords(Math.floor(num/100000))+' Lakh '+numberToWords(num%100000);
+    return numberToWords(Math.floor(num/10000000))+' Crore '+numberToWords(num%10000000);
+}
+
+document.getElementById("discountPerc").oninput = calculateTotals;
+document.getElementById("gstPerc").oninput = calculateTotals;
+addRow();
+</script>
+</body>
+</html>
