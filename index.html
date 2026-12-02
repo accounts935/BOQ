@@ -80,17 +80,37 @@ button.del:hover{background:rgba(253,228,225,.9)}
 @media (max-width:760px){body{padding:10px}.sheet{padding:16px}.client-grid{grid-template-columns:1fr}.header h1{font-size:20px}#tablewrap{overflow-x:auto}table{min-width:900px}}
 
 @media print{
-  @page{size:A4;margin:8mm}
-  body{padding:0;min-height:0}
-  .sheet{max-width:none;border:0;border-radius:0;box-shadow:none;padding:0;background:none}
+  @page{size:A4 landscape;margin:8mm}
+  html{background:linear-gradient(90deg,#F2BC3F 0%,#F7D683 26%,#FBE8B5 56%,#FFF8E4 100%)!important}
+  body{padding:0;min-height:0;background:none!important}
+  .sheet{max-width:none;width:100%;border:0;border-radius:0;box-shadow:none;padding:4mm 5mm;background:none}
   button,.no-print{display:none!important}
   th:nth-child(13),td:nth-child(13){display:none!important}
   td select{-webkit-appearance:none;appearance:none}
+  input[type=date]::-webkit-calendar-picker-indicator{display:none}
   input::placeholder,textarea::placeholder{color:transparent}
   .field input,.field textarea,.note-section textarea,.total-section .line input{border:0!important;background:none!important;padding-left:0}
+  /* let every text box grow to its full text at print width (the old JS heights were measured at screen width) */
+  textarea{field-sizing:content;height:auto!important;min-height:0!important;overflow:visible!important}
+  table{width:100%;font-size:11px}
   tr{break-inside:avoid}
   thead{display:table-header-group}
-  .signature-section{break-inside:avoid}
+  .total-section,.words,.note-section,.signature-section{break-inside:avoid}
+  /* Portrait: narrower numeric columns so the Specification column keeps room */
+  body.portrait table{font-size:10px}
+  body.portrait th{font-size:9px;padding:6px 2px}
+  body.portrait th,body.portrait td{padding-left:3px;padding-right:3px}
+  body.portrait th:nth-child(1){width:26px}
+  body.portrait th:nth-child(2){width:84px}
+  body.portrait th:nth-child(3){width:11%}
+  body.portrait th:nth-child(5),body.portrait th:nth-child(6){width:34px}
+  body.portrait th:nth-child(7),body.portrait th:nth-child(8){width:46px}
+  body.portrait th:nth-child(9){width:32px}
+  body.portrait th:nth-child(10){width:38px}
+  body.portrait th:nth-child(11){width:56px}
+  body.portrait th:nth-child(12){width:70px}
+  body.portrait td select{font-size:9px}
+  body.portrait .header h1{font-size:22px}
 }
 </style>
 </head>
@@ -119,7 +139,8 @@ button.del:hover{background:rgba(253,228,225,.9)}
 <div class="toolbar no-print">
     <button class="primary" onclick="addRow()">+ Add Item</button>
     <button onclick="addHeadingRow()">+ Add Section Header</button>
-    <button onclick="window.print()">Print / Save PDF</button>
+    <button onclick="printAs('landscape')">Print / Save PDF (Landscape)</button>
+    <button onclick="printAs('portrait')">Print / Save PDF (Portrait)</button>
 </div>
 
 <div id="tablewrap">
@@ -404,6 +425,16 @@ document.addEventListener("input", e => { if (e.target.tagName === "TEXTAREA") a
 window.addEventListener("beforeprint", autosizeAll);
 window.addEventListener("resize", autosizeAll);
 window.addEventListener("load", autosizeAll);
+
+/* Choose page orientation, then print */
+function printAs(orient){
+    let st = document.getElementById("pageOrient");
+    if(!st){ st = document.createElement("style"); st.id = "pageOrient"; document.head.appendChild(st); }
+    st.textContent = "@page{size:A4 " + orient + ";margin:8mm}";
+    document.body.classList.toggle("portrait", orient === "portrait");
+    autosizeAll();
+    setTimeout(() => window.print(), 50);
+}
 </script>
 </body>
 </html>
