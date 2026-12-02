@@ -1,113 +1,128 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>BOQ SYSTEM</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bill of Quantities - I Think Interiors</title>
 <style>
-/* Overall Page Styling */
-body { font-family:system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif; margin: 40px; line-height: 1.5; color: #333; }
-/* Inserting Log*/
-.logo{
-position:absolute;
-left:0;
-top:0;
-height:70px;
-}
-.header{
-position:relative;
-}
+:root{--ink:#2e2108;--mute:#6f5a2c;--line:rgba(166,118,22,.45);--navy:#7a4a0c;--navy2:#9a6410;--soft:#fff0c6;--zebra:rgba(255,245,215,.85);--sec:rgba(244,205,110,.85);--accent:#b45309}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact;min-height:100%;background:#FBE8B5}
+body{font-family:"Segoe UI",Calibri,system-ui,-apple-system,Roboto,Arial,sans-serif;margin:0;padding:32px 40px 56px;color:var(--ink);line-height:1.45;min-height:100vh;background:radial-gradient(ellipse 85% 70% at 0% 100%,rgba(255,190,50,.9) 0%,rgba(255,190,50,0) 60%),linear-gradient(90deg,#F2BC3F 0%,#F7D683 26%,#FBE8B5 56%,#FFF8E4 100%)}
+.sheet{max-width:1180px;margin:0 auto;background:rgba(255,252,242,.5);padding:36px 44px 44px;border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 28px rgba(122,74,12,.15)}
 
-/* INCREASED HEADER SIZES */
-.header { text-align: center; margin-bottom: 20px; }
-.header h1 { font-size: 26px; margin-bottom: 5px; text-transform: uppercase; }
-.header p { font-size: 17px; margin: 2px 0; }
-.header .boq-title { font-size: 22px; margin-top: 10px;}
+/* Letterhead */
+.header{text-align:center;padding-bottom:14px;border-bottom:3px double var(--navy);margin-bottom:18px}
+.header h1{margin:0;font-size:27px;letter-spacing:.14em;text-transform:uppercase;color:var(--navy);font-weight:700}
+.header .unit{margin:2px 0 8px;font-size:12.5px;color:var(--mute);font-style:italic}
+.header .ids{margin:0 0 4px;font-size:12.5px;font-weight:600;letter-spacing:.03em}
+.header .addr{margin:0;font-size:12.5px;color:var(--mute)}
+.doc-title{text-align:center;margin:0 0 20px}
+.doc-title span{display:inline-block;font-size:16px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--navy);padding:6px 26px;border:1.5px solid var(--navy);border-radius:2px}
 
-/* Table Setup - Strict Widths for A4 (13 Columns) */
-table { width: 100%; border-collapse: collapse; margin-top: 15px; table-layout: fixed; }
-th, td { border: 1px solid #000a23; padding: 4px 2px; text-align: center; font-size: 12px; word-break: break-word; vertical-align: middle; }
+/* Client details */
+.client-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px 20px;margin-bottom:14px}
+.field label{display:block;font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin-bottom:3px}
+.field input,.field textarea,.note-section textarea{width:100%;font:14px "Segoe UI",Calibri,Arial,sans-serif;color:var(--ink);background:rgba(255,255,255,.8);border:1px solid var(--line);border-radius:4px;padding:8px 10px;text-align:left;outline:none}
+.field input:focus,.field textarea:focus,.note-section textarea:focus{border-color:var(--navy2);box-shadow:0 0 0 2px rgba(44,65,104,.15)}
+.address-row{margin-bottom:18px}
+.address-row textarea{min-height:40px;resize:none;overflow:hidden}
 
-/* HEADER STYLING & RESIZING */
-th { background-color: #c5e4f3; font-weight: bold; font-size: 13.5px; position: relative; resize: horizontal; overflow: auto; height: 40px; }
+/* Toolbar */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+button{font:600 13px "Segoe UI",Calibri,Arial,sans-serif;padding:8px 16px;cursor:pointer;border-radius:4px;border:1px solid var(--navy);background:rgba(255,255,255,.75);color:var(--navy);margin:0}
+button:hover{background:var(--soft)}
+button.primary{background:var(--navy);color:#fff8e1}
+button.primary:hover{background:var(--navy2)}
 
-/* Precise Column Widths for A4 fit */
-th:nth-child(1) { width: 30px; }  /* Sl */
-th:nth-child(2) { width: 85px; }  /* Code */
-th:nth-child(3) { width: 110px; } /* Desc */
-th:nth-child(4) { width: 110px; } /* Spec */
-th:nth-child(5) { width: 40px; }  /* H */
-th:nth-child(6) { width: 40px; }  /* W */
-th:nth-child(7) { width: 50px; }  /* SqIn */
-th:nth-child(8) { width: 50px; }  /* SqFt */
-th:nth-child(9) { width: 35px; }  /* Qty */
-th:nth-child(10) { width: 40px; } /* Unit */
-th:nth-child(11) { width: 70px; } /* Rate */
-th:nth-child(12) { width: 85px; } /* Amt */
-th:nth-child(13) { width: 30px; } /* Del */
+/* BOQ table: columns fixed for A4; text columns take the spare width and every row grows to fit its text */
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}
+th,td{border:1px solid var(--line);padding:5px 6px;vertical-align:top;word-break:break-word}
+th{background:linear-gradient(90deg,#7a4a0c,#a86d12);color:#fff8e1;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;text-align:center;vertical-align:middle;padding:9px 4px;border-color:var(--navy2);line-height:1.25}
+th:nth-child(1){width:34px}th:nth-child(2){width:132px}th:nth-child(3){width:17%}th:nth-child(4){width:auto}
+th:nth-child(5),th:nth-child(6){width:50px}th:nth-child(7),th:nth-child(8){width:64px}
+th:nth-child(9){width:44px}th:nth-child(10){width:50px}th:nth-child(11){width:74px}th:nth-child(12){width:92px}th:nth-child(13){width:32px}
+tbody tr.data-row td{background:rgba(255,255,255,.62)}
+tbody tr.data-row:nth-child(even) td{background:var(--zebra)}
+td{text-align:center}
+td:nth-child(1){color:var(--mute);font-weight:600;padding-top:9px}
+td:nth-child(3),td:nth-child(4){text-align:left}
+td:nth-child(11) input,td:nth-child(12) input{text-align:right}
+td:nth-child(12) input{font-weight:700}
+input,select,textarea{font:12px "Segoe UI",Calibri,Arial,sans-serif;color:var(--ink);background:transparent;border:0;outline:none;width:100%;margin:0}
+td input,td select{padding:3px 2px;border-radius:3px;text-align:center}
+td input[type=number]::-webkit-outer-spin-button,td input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+td input[type=number]{-moz-appearance:textfield}
+td input:not([readonly]):focus,td select:focus,td textarea:focus{background:#fffdf3;box-shadow:inset 0 0 0 1px var(--accent)}
+td input[readonly]{color:var(--mute)}
+td textarea{display:block;resize:none;overflow:hidden;min-height:22px;line-height:1.4;text-align:left;padding:3px 4px;border-radius:3px}
+td select{font-weight:600;font-size:11px}
+tr.heading-row td{background:var(--sec)!important;border-color:var(--line);font-weight:700}
+tr.heading-row td:first-child{color:var(--navy);font-weight:700;text-align:center;padding-top:8px}
+.heading-input{font-size:13px!important;font-weight:700!important;letter-spacing:.06em;text-transform:uppercase;text-align:left!important;color:var(--navy)}
+button.del{border:0;background:none;color:#b42318;font-size:18px;line-height:1;padding:2px 6px;border-radius:3px}
+button.del:hover{background:rgba(253,228,225,.9)}
 
-/* Inputs and Textareas */
-input, select { box-sizing: border-box; border: none; outline: none; text-align: center; width: 100%; background: transparent; font-size: 12px; font-family: Arial; }
-textarea { resize: vertical; width: 100%; min-height: 25px; box-sizing: border-box; border: none; outline: none; text-align: left; font-family: Arial; font-size: 12px; display: block; }
+/* Totals */
+.total-section{margin:18px 0 0 auto;width:min(420px,100%);font-size:13.5px}
+.total-section .line{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line)}
+.total-section .line input{width:64px;border:1px solid var(--line);border-radius:3px;text-align:right;font-size:13px;padding:2px 5px;display:inline-block;background:rgba(255,255,255,.85)}
+.val-box{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.total-section .grand{background:linear-gradient(90deg,#7a4a0c,#a86d12);color:#fff8e1;font-size:15.5px;font-weight:700;border:0;border-radius:0 0 4px 4px;padding:10px}
+.words{margin-top:10px;font-size:13px;text-align:right}
 
-/* Client Details - Enlarged name & No Underlines */
-.client-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 15px; margin-bottom: 10px; align-items: end; }
-.address-row { width: 100%; margin-bottom: 20px; }
-.client-grid label, .address-row label { font-weight: bold; font-size: 14px; }
-.client-grid input, .address-row textarea { text-align: left; border: none; font-size: 14px; padding: 6px; background-color: #f9f9f9; }
-.address-row textarea { min-height: 50px; border: 1px solid #eee; }
+.note-section{margin-top:24px}
+.note-section h3{margin:0 0 6px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--navy)}
+.note-section textarea{min-height:64px;resize:none;overflow:hidden}
+.signature-section{display:flex;justify-content:space-between;margin-top:56px;font-size:12.5px;color:var(--mute)}
+.signature-section div{width:230px;text-align:center;border-top:1px solid var(--ink);padding-top:6px}
 
-/* Section Headers */
-.heading-row { background-color: #e4e3e3 !important; font-weight: bold; }
-.heading-input { font-size: 14px; font-weight: bold; text-transform: uppercase; text-align: center !important; background: transparent; }
+@media (max-width:760px){body{padding:10px}.sheet{padding:16px}.client-grid{grid-template-columns:1fr}.header h1{font-size:20px}#tablewrap{overflow-x:auto}table{min-width:900px}}
 
-/* Totals Section */
-.total-section { margin-top: 15px; text-align: right; font-size: 14px; line-height: 1.8; }
-.total-section input { width: 55px; border: 1px solid #ddd; text-align: right; font-size: 13px; padding: 2px; }
-.val-box { width: 130px; display: inline-block; font-weight: bold; text-align: right; }
-
-button { padding: 6px 12px; margin-right: 5px; cursor: pointer; font-weight: bold; border-radius: 4px; border: 1px solid #ccc; }
-
-@media print {
-    @page { size: A4; margin: 6mm; }
-    button, .no-print { display: none !important; }
-    th:nth-child(13), td:nth-child(13) { display: none !important; }
-    textarea { resize: none !important; overflow: visible !important; border: none !important; background: none !important; }
-    th { resize: none !important; }
-    body { margin: 0; }
-    .client-grid input, .address-row textarea { background: none !important; }
+@media print{
+  @page{size:A4;margin:8mm}
+  body{padding:0;min-height:0}
+  .sheet{max-width:none;border:0;border-radius:0;box-shadow:none;padding:0;background:none}
+  button,.no-print{display:none!important}
+  th:nth-child(13),td:nth-child(13){display:none!important}
+  td select{-webkit-appearance:none;appearance:none}
+  input::placeholder,textarea::placeholder{color:transparent}
+  .field input,.field textarea,.note-section textarea,.total-section .line input{border:0!important;background:none!important;padding-left:0}
+  tr{break-inside:avoid}
+  thead{display:table-header-group}
+  .signature-section{break-inside:avoid}
 }
 </style>
 </head>
 <body>
+<div class="sheet">
 
 <div class="header">
-    <img src="iti.png.png" class="logo">
-    <h1>I THINK INTERIORS</h1>
-    <p><normal>(A Unit of Mind & Work Collaborative Pvt. Ltd)</normal></p>
-    <p><strong>CIN: U74102AS2024PTC027339</strong></p>
-    <p><strong>PAN: AASCM7472K</strong></p>
-    <p>H No 17, 2nd Floor, Bye Lane 3, Rajgarh Road, Near ICON Academy, Guwahati-781003</p>
-    <p>Email: info@mindandworkcollaborative.com    Mobile: +91 97066 95775</p>
-    <p class="boq-title"><strong>Bill of Quantity (BOQ)</strong></p>
+    <h1>I Think Interiors</h1>
+    <p class="unit">(A Unit of Mind &amp; Work Collaborative Pvt. Ltd)</p>
+    <p class="ids">CIN: U74102AS2024PTC027339 &nbsp;|&nbsp; PAN: AASCM7472K</p>
+    <p class="addr">H No 17, 2nd Floor, Bye Lane 3, Rajgarh Road, Near ICON Academy, Guwahati-781003</p>
+    <p class="addr">Email: info@mindandworkcollaborative.com &nbsp;|&nbsp; Mobile: +91 97066 95775</p>
 </div>
+<div class="doc-title"><span>Bill of Quantities (BOQ)</span></div>
 
 <div class="client-grid">
-    <div><label>Client Name</label><br><input type="text" placeholder="Enter Client Name"></div>
-    <div><label>Contact</label><br><input type="text" placeholder="Contact Number"></div>
-    <div><label>Date</label><br><input type="date"></div>
+    <div class="field"><label>Client Name</label><input type="text" placeholder="Enter client name"></div>
+    <div class="field"><label>Contact</label><input type="text" placeholder="Contact number"></div>
+    <div class="field"><label>Date</label><input type="date"></div>
+</div>
+<div class="address-row field">
+    <label>Project Address</label>
+    <textarea rows="1" placeholder="Enter full project address"></textarea>
 </div>
 
-<div class="address-row">
-    <label>Project Address</label><br>
-    <textarea placeholder="Enter full project address..."></textarea>
+<div class="toolbar no-print">
+    <button class="primary" onclick="addRow()">+ Add Item</button>
+    <button onclick="addHeadingRow()">+ Add Section Header</button>
+    <button onclick="window.print()">Print / Save PDF</button>
 </div>
 
-<div class="no-print" style="margin-bottom:20px;">
-    <button onclick="addRow()" style="background-color: #e7f3ff; color: #007bff; border-color: #007bff;">+ Add Item</button>
-    <button onclick="addHeadingRow()" style="background-color: #f2f2f2; color: #333;">+ Add Section Header</button>
-    <button onclick="window.print()" style="background-color: #d4edda; color: #155724; border-color: #28a745;">Print / Save PDF</button>
-</div>
-
+<div id="tablewrap">
 <table id="boqTable">
     <thead>
         <tr>
@@ -117,45 +132,37 @@ button { padding: 6px 12px; margin-right: 5px; cursor: pointer; font-weight: bol
             <th>Specification</th>
             <th>H (in)</th>
             <th>W (in)</th>
-            <th>Total(SqIn)</th>
-            <th>Total(SqFt)</th>
+            <th>Total (SqIn)</th>
+            <th>Total (SqFt)</th>
             <th>Qty.</th>
             <th>Unit</th>
-            <th>Rate (₹)</th>
-            <th>Amount (₹)</th>
-            <th class="no-print">Del</th>
+            <th>Rate (&#8377;)</th>
+            <th>Amount (&#8377;)</th>
+            <th class="no-print"></th>
         </tr>
     </thead>
     <tbody></tbody>
 </table>
+</div>
 
 <div class="total-section">
-    <div>Sub Total: <span class="val-box">₹ <span id="subTotal">0.00</span></span></div>
-    
-    <div>Discount (<input type="number" id="discountPerc" step="0.01" value="0"> %): 
-        <span class="val-box">- ₹ <span id="discountAmt">0.00</span></span>
-    </div>
-
-    <div>GST (<input type="number" id="gstPerc" step="0.01" value="18"> %): 
-        <span class="val-box">+ ₹ <span id="gstAmt">0.00</span></span>
-    </div>
-
-    <div style="font-size: 16px; border-top: 1px solid #333; margin-top: 5px; padding-top: 5px;">
-        <strong>Grand Total: <span class="val-box">₹ <span id="grandTotal">0.00</span></span></strong>
-    </div>
-    
-    <div style="margin-top: 10px;">
-        <strong>Amount in Words: <span id="amountWords">Zero Rupees Only</span></strong>
-    </div>
+    <div class="line"><span>Sub Total</span><span class="val-box">&#8377; <span id="subTotal">0.00</span></span></div>
+    <div class="line"><span>Discount (<input type="number" id="discountPerc" step="0.01" value="0"> %)</span><span class="val-box">- &#8377; <span id="discountAmt">0.00</span></span></div>
+    <div class="line"><span>GST (<input type="number" id="gstPerc" step="0.01" value="18"> %)</span><span class="val-box">+ &#8377; <span id="gstAmt">0.00</span></span></div>
+    <div class="line grand"><span>Grand Total</span><span class="val-box">&#8377; <span id="grandTotal">0.00</span></span></div>
 </div>
+<div class="words"><strong>Amount in Words:</strong> <span id="amountWords">Zero Rupees Only</span></div>
 
 <div class="note-section">
-    <h3>Notes & Terms</h3>
-    <textarea rows="3" placeholder="Enter terms here..." style="border: 1px solid #eee; padding: 8px;"></textarea>
+    <h3>Notes &amp; Terms</h3>
+    <textarea rows="3" placeholder="Enter terms here..."></textarea>
 </div>
 
-<div class="signature-section" style="text-align: right; margin-top: 40px;">
-    <br><br>_________________________<br>Authorized Signature
+<div class="signature-section">
+    <div>Client Signature</div>
+    <div>Authorized Signature</div>
+</div>
+
 </div>
 
 <script>
@@ -231,7 +238,7 @@ const itemMaster = {
 "ADD-GLS[C]":{spec:"Procurement & Installation of 5mm Clear Glass",unit:"SQFT",rate:95},
 "ADD-GLS[C]-2":{spec:"Procurement & Installation of 8mm Clear Glass Shelve",unit:"SQFT",rate:160},
 "ADD-MIRROR":{spec:"Procurement & Installation of 6mm Mirror.",unit:"SQFT",rate:190},
-"ADD-TG[B]":{spec:"Procurement & Installation of 5mm Black Tinted Glass.",rate:"SQFT",rate:145},
+"ADD-TG[B]":{spec:"Procurement & Installation of 5mm Black Tinted Glass.",unit:"SQFT",rate:145},
 "ADD-GLS[T]":{spec:"Procurement & Installation of 12mm Clear Toughned Glass.",unit:"SQFT",rate:380},
 "ADD-GLS[F]":{spec:"Procurement & Installation of 8.0MM Toughened Frosted Glass.",unit:"SQFT",rate:260},
 "ADD-GLS[F]-1":{spec:"Procurement & Installation of 10.0MM Toughened Frosted Glass.",unit:"SQFT",rate:452},
@@ -273,8 +280,8 @@ function addRow() {
     dropdown += '</select>';
 
     row.cells[1].innerHTML = dropdown;
-    row.cells[2].innerHTML = '<textarea rows="1"></textarea>';
-    row.cells[3].innerHTML = '<textarea rows="1"></textarea>';
+    row.cells[2].innerHTML = '<textarea rows="1" placeholder="Description"></textarea>';
+    row.cells[3].innerHTML = '<textarea rows="1" placeholder="Specification"></textarea>';
     row.cells[4].innerHTML = '<input type="number" step="0.01">';
     row.cells[5].innerHTML = '<input type="number" step="0.01">';
     row.cells[6].innerHTML = '<input type="number" step="0.01" readonly>';
@@ -283,7 +290,7 @@ function addRow() {
     row.cells[9].innerHTML = '<input type="text">';
     row.cells[10].innerHTML = '<input type="number" step="0.01">';
     row.cells[11].innerHTML = '<input type="number" step="0.01" readonly>';
-    row.cells[12].innerHTML = '<button onclick="deleteRow(this)" class="no-print" style="color:red; border:none; background:none;">X</button>';
+    row.cells[12].innerHTML = '<button onclick="deleteRow(this)" class="del no-print" title="Delete row" aria-label="Delete row">&times;</button>';
 
     [4,5,8,10].forEach(i => {
         row.cells[i].querySelector("input").oninput = () => calculateRow(row);
@@ -301,7 +308,7 @@ function addHeadingRow() {
     mainCell.innerHTML = '<textarea class="heading-input" rows="1" placeholder="SECTION TITLE (e.g. KITCHEN)"></textarea>';
     const delCell = row.insertCell();
     delCell.className = "no-print";
-    delCell.innerHTML = '<button onclick="deleteRow(this)" style="color:red; border:none; background:none;">X</button>';
+    delCell.innerHTML = '<button onclick="deleteRow(this)" class="del no-print" title="Delete row" aria-label="Delete row">&times;</button>';
     renumberRows();
 }
 
@@ -309,10 +316,11 @@ function populateItem(select) {
     const row = select.closest("tr");
     const item = itemMaster[select.value];
     if(!item) return;
-    row.cells[2].querySelector("textarea").value = item.desc;
+    if(item.desc) row.cells[2].querySelector("textarea").value = item.desc;
     row.cells[3].querySelector("textarea").value = item.spec;
-    row.cells[9].querySelector("input").value = item.unit;
+    row.cells[9].querySelector("input").value = (item.unit || "").trim();
     row.cells[10].querySelector("input").value = item.rate;
+    row.querySelectorAll("textarea").forEach(autosize);
     calculateRow(row);
 }
 
@@ -346,10 +354,10 @@ function calculateTotals() {
     const gAmt = subAfterDisc * (gPerc / 100);
     const grand = subAfterDisc + gAmt;
 
-    document.getElementById("subTotal").innerText = sub.toLocaleString('en-IN', {minimumFractionDigits: 2});
-    document.getElementById("discountAmt").innerText = dAmt.toLocaleString('en-IN', {minimumFractionDigits: 2});
-    document.getElementById("gstAmt").innerText = gAmt.toLocaleString('en-IN', {minimumFractionDigits: 2});
-    document.getElementById("grandTotal").innerText = grand.toLocaleString('en-IN', {minimumFractionDigits: 2});
+    document.getElementById("subTotal").innerText = sub.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    document.getElementById("discountAmt").innerText = dAmt.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    document.getElementById("gstAmt").innerText = gAmt.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    document.getElementById("grandTotal").innerText = grand.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
     
     document.getElementById("amountWords").innerText = numberToWords(Math.round(grand)) + " Rupees Only";
 }
@@ -387,6 +395,15 @@ function numberToWords(num) {
 document.getElementById("discountPerc").oninput = calculateTotals;
 document.getElementById("gstPerc").oninput = calculateTotals;
 addRow();
+autosizeAll();
+
+/* Text boxes grow and shrink to fit what is typed in them */
+function autosize(t){ t.style.height = "auto"; t.style.height = (t.scrollHeight + 1) + "px"; }
+function autosizeAll(){ document.querySelectorAll("textarea").forEach(autosize); }
+document.addEventListener("input", e => { if (e.target.tagName === "TEXTAREA") autosize(e.target); });
+window.addEventListener("beforeprint", autosizeAll);
+window.addEventListener("resize", autosizeAll);
+window.addEventListener("load", autosizeAll);
 </script>
 </body>
 </html>
